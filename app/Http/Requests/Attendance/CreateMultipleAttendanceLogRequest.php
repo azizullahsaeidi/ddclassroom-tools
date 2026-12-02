@@ -19,6 +19,11 @@ class CreateMultipleAttendanceLogRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
+    public function messages(): array
+    {
+        return ['file.mimes' => 'Please upload an XLSX or CSV file. Save older XLS files as XLSX first.'];
+    }
+
     public function rules(): array
     {
         return [
@@ -27,7 +32,7 @@ class CreateMultipleAttendanceLogRequest extends FormRequest
             'sub_grade_id' => ['nullable', 'integer', 'exists:sub_grades,id'],
             'term' => ['required', 'integer', 'in:1,2'],
             'location' => ['required', 'in:ddc,dlc,arsa'],
-            'file' => ['required', 'mimes:xlsx, csv, xls'],
+            'file' => ['required', 'mimes:xlsx,csv'],
         ];
     }
 }

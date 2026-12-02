@@ -34,6 +34,14 @@ return [
             'driver' => 'sync',
         ],
 
+        'attendance-imports' => [
+            'driver' => 'database',
+            'table' => 'jobs',
+            'queue' => 'attendance-imports',
+            'retry_after' => 3660,
+            'after_commit' => true,
+        ],
+
         'database' => [
             'driver' => 'database',
             'table' => 'jobs',

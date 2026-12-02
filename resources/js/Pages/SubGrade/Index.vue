@@ -14,7 +14,7 @@
                     <div class="flow-root">
                         <div class="space-y-9 divide-y divide-gray-200">
                             <div
-                                class="mt-6  grid xs:grid-cols-2 gap-y-8 sm:grid-cols-6 md:grid-cols-6 sm:gap-x-6 lg:grid-cols-10 xl:gap-x-8 mr-2">
+                                class="mt-6 grid gap-y-8 sm:grid-cols-12 sm:gap-x-6 xl:gap-x-8 mr-2">
                                 <div class="sm:col-span-4">
                                     <div class="mt-1 rounded-md shadow-sm flex">
                                         <input name="name" v-model="subGradeName" id="search" autocomplete="search"
@@ -32,6 +32,17 @@
                                         </select>
                                     </div>
                                 </div>
+                                <div class="sm:col-span-4">
+                                    <div class="mt-1 rounded-md shadow-sm flex">
+                                        <select v-model="countryId" @change="getData()"
+                                            class="focus:ring-indigo-500 focus:border-indigo-500 flex-grow block w-full min-w-0 rounded-md sm:text-sm border-gray-300">
+                                            <option value="">...Select Country...</option>
+                                            <option v-for="country in countries" :value="country.id" :key="country.id">
+                                                {{ country.name }}
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -45,6 +56,11 @@
                                         <th
                                             class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                             Name
+                                        </th>
+
+                                        <th
+                                            class="px-6 py-3 bg-gray-50 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Country
                                         </th>
 
                                         <th
@@ -73,6 +89,9 @@
                                         <td class="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                             <span @click="edit(subGrade)" class="text-gray-900 font-medium"
                                                 v-text="subGrade.name"> </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                            {{ subGrade.country?.name || '-' }}
                                         </td>
                                         <td class="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                             {{ subGrade . year }}
@@ -176,6 +195,26 @@
                                                 </div>
 
                                                 <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+
+                                                    <!-- Country -->
+                                                    <div class="sm:col-span-6">
+                                                        <label for="country_id"
+                                                            class="block text-sm font-medium text-gray-700">
+                                                            Country
+                                                        </label>
+                                                        <div class="mt-1 flex rounded-md shadow-sm">
+                                                            <select v-model="form.country_id" name="country_id"
+                                                                id="country_id"
+                                                                class="flex-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full min-w-0 rounded-md sm:text-sm border-gray-300">
+                                                                <option value="">...</option>
+                                                                <option v-for="country in countries" :value="country.id"
+                                                                    :key="country.id">{{ country.name }}</option>
+                                                            </select>
+                                                        </div>
+                                                        <p class="mt-2 text-sm text-red-500" v-if="errors.country_id">
+                                                            {{ errors.country_id }}
+                                                        </p>
+                                                    </div>
 
                                                     <!-- Grade -->
                                                     <div class="sm:col-span-6">
@@ -371,7 +410,7 @@
         watch
     } from 'vue';
 
-    const props = defineProps(['subGrades', 'grades', 'years', 'errors']);
+    const props = defineProps(['subGrades', 'grades', 'countries', 'years', 'errors']);
 
     const enabled = ref(false);
     const isEnabled = ref(false);
@@ -380,6 +419,7 @@
         is_active: true,
         location: null,
         level: null,
+        country_id: '',
         grade_id: '',
         year: '',
         id: null,
@@ -401,6 +441,7 @@
 
     let subGradeName = ref(null);
     let yearId = ref('');
+    let countryId = ref('');
 
     watch(
         subGradeName,
@@ -413,6 +454,7 @@
         router.get(route('sub-grades.index'), {
             name: (name ? name : subGradeName.value),
             year: yearId.value,
+            country_id: countryId.value,
         }, {
             preserveState: true,
         });
@@ -450,7 +492,7 @@
             onFinish: () => {
                 isEnabled.value = false;
                 let error = props.errors;
-                if (!error.grade_id && !error.year && !error.location) {
+                if (!error.country_id && !error.grade_id && !error.year && !error.location) {
                     resetForm();
                     Swal.fire(`Wow`,
                         `Grade successfully ${form.id ? 'updated.' : 'added.'}`)
@@ -463,6 +505,7 @@
     function resetForm() {
         form.id = null;
         form.is_active = true;
+        form.country_id = '';
         form.grade_id = '';
         form.year = '';
         form.level = null;
@@ -472,6 +515,7 @@
     // Edit 
     function edit(subGrade) {
         form.id = subGrade.id
+        form.country_id = subGrade.country_id || '';
         form.grade_id = subGrade.grade_id;
         form.level = subGrade.level;
         form.year = subGrade.year;

@@ -21,9 +21,32 @@
                             </button>
                         </a>
                     </h2>
+                    <div v-if="busy" class="my-4 rounded-lg border border-blue-200 bg-blue-50 p-4" role="status" aria-live="polite">
+                        <p id="import-progress-label" class="font-semibold text-blue-900">{{ progressLabel }}</p>
+                        <div class="mt-3 h-3 overflow-hidden rounded-full bg-blue-100" role="progressbar"
+                            aria-labelledby="import-progress-label" :aria-valuenow="uploading ? uploadProgress : importPercentage"
+                            :aria-valuemin="0" :aria-valuemax="100" :aria-valuetext="progressLabel">
+                            <div v-if="uploading" class="h-full rounded-full bg-blue-600 transition-all"
+                                :style="{ width: `${uploadProgress}%` }"></div>
+                            <div v-else-if="importProgress?.total" class="h-full rounded-full bg-blue-600 transition-all" :style="{ width: `${importPercentage}%` }"></div>
+                            <div v-else class="import-progress-bar h-full w-1/3 rounded-full bg-blue-600"></div>
+                        </div>
+                        <p class="mt-2 text-sm text-blue-800">{{ uploading
+                            ? 'Please wait while your file uploads. Do not submit it again.'
+                            : 'Your file is being handled in the background. This page updates automatically when it finishes. You cannot upload again until it finishes.' }}</p>
+                    </div>
+                    <p v-if="importProgress && !uploading" class="my-3 font-semibold" role="status" aria-live="polite">
+                        {{ importProgress.processed.toLocaleString() }} of {{ importProgress.total.toLocaleString() }} records processed
+                        — {{ importProgress.imported.toLocaleString() }} imported, {{ importProgress.skipped.toLocaleString() }} skipped.
+                    </p>
+                    <p v-if="importStatus === 'completed'" class="my-4 text-green-700">
+                        Attendance imported successfully. <a :href="reportUrl" class="underline">Review and generate the monthly report</a>.
+                    </p>
+                    <p v-if="importStatus === 'failed'" class="my-4 text-red-700">Import stopped. Completed batches are saved; the failed batch was rolled back. Do not upload the whole file again, as that would duplicate completed records. Ask your administrator to check the failed batch.</p>
+                    <p v-if="importStatus === 'unknown'" class="my-4 text-amber-700">Import status has expired or is unavailable. Check attendance records before uploading again.</p>
                     <!-- Create Student -->
                     <form @submit.prevent="submit">
-                        <div class="space-y-12">
+                        <fieldset :disabled="busy" :aria-busy="busy" class="space-y-12">
 
                             <div class="border-b border-gray-900/10 pb-12">
                                 <p class="mt-1 text-sm leading-6 text-gray-600">You can create attendance via Excel
@@ -157,14 +180,14 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </fieldset>
 
                         <!-- Submit button -->
                         <div class="mt-6 flex items-center justify-end gap-x-6">
                             <button type="button"
                                 class="text-sm font-semibold leading-6 text-gray-900">Cancel</button>
-                            <button type="submit"
-                                class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Save</button>
+                            <button type="submit" :disabled="busy"
+                                class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed">{{ busy ? progressLabel : 'Upload attendance' }}</button>
                         </div>
                     </form>
                 </div>
@@ -175,7 +198,6 @@
 </template>
 <script setup>
     import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-    import Swal from 'sweetalert2'
     import {
         Inertia
     } from '@inertiajs/inertia';
@@ -183,6 +205,8 @@
         Switch
     } from '@headlessui/vue';
     import {
+        onMounted,
+        onUnmounted,
         computed,
         defineComponent,
         reactive,
@@ -196,7 +220,7 @@
         router
     } from '@inertiajs/vue3';
 
-    const props = defineProps(['terms', 'errors', 'years', 'months', 'subjects', 'locations','subGrades']);
+    const props = defineProps(['terms', 'errors', 'years', 'months', 'subjects', 'locations','subGrades', 'importStatus', 'reportUrl', 'importProgress']);
 
     const form = reactive({
         file: null,
@@ -211,13 +235,45 @@
         form.file = $event.target.files[0];
     }
 
+    const uploading = ref(false);
+    const uploadProgress = ref(0);
+    const importPercentage = computed(() => props.importProgress?.total ? Math.min(100, Math.floor(props.importProgress.processed / props.importProgress.total * 100)) : undefined);
+    const busy = computed(() => uploading.value || ['queued', 'processing'].includes(props.importStatus));
+    const progressLabel = computed(() => {
+        if (uploading.value) return uploadProgress.value >= 100 ? 'Upload complete — preparing import…' : `Uploading file… ${uploadProgress.value}%`;
+        return props.importStatus === 'queued' ? 'Waiting to import…' : `Importing attendance… ${importPercentage.value ?? 0}%`;
+    });
+    let poll;
+    onMounted(() => {
+        poll = setInterval(() => {
+            if (props.importStatus === 'queued' || props.importStatus === 'processing') {
+                router.reload({ only: ['importStatus', 'reportUrl', 'importProgress'] });
+            }
+        }, 5000);
+    });
+    onUnmounted(() => clearInterval(poll));
+
     function submit() {
+        if (busy.value) return;
+        uploadProgress.value = 0;
+        uploading.value = true;
         router.post(route(`student-attendance-log.store-multiple-student-attendance`), form, {
             forceFormData: true,
-            onSuccess: () => {
-                Swal.fire(`Imported`,
-                    `Attendance was imported and the monthly summary was generated.`)
-            },
+            onProgress: (progress) => { uploadProgress.value = progress.percentage ?? 0; },
+            onFinish: () => { uploading.value = false; },
         })
     }
 </script>
+
+<style scoped>
+.import-progress-bar {
+    animation: import-progress 1.5s ease-in-out infinite alternate;
+}
+@keyframes import-progress {
+    from { transform: translateX(0); }
+    to { transform: translateX(200%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .import-progress-bar { animation: none; width: 100%; opacity: 0.6; }
+}
+</style>
