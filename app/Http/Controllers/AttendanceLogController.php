@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\ExportAttendanceLogDetailsReport;
 use App\Exports\ExportAttendanceLogReport;
 use App\Http\Requests\Attendance\CreateMultipleAttendanceLogRequest;
-use App\Imports\StudentAttendanceLogImport;
+use App\Jobs\ImportStudentAttendanceLogs;
 use App\Models\Attendance;
 use App\Models\AttendanceDetail;
 use App\Models\AttendanceLog;
@@ -15,8 +15,12 @@ use App\Models\Student;
 use App\Models\SubGrade;
 use App\Models\Subject;
 use App\Models\Year;
+use App\Services\StartAttendanceImport;
 use App\Traits\AttendanceLogConditionTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 
 class AttendanceLogController extends Controller
@@ -133,20 +137,36 @@ class AttendanceLogController extends Controller
             'years' => $years,
             'subGrades' => $subGrades,
             'locations' => $locations,
+            'importStatus' => session('attendance_import_id')
+                ? Cache::get('attendance-import:'.auth()->id().':'.session('attendance_import_id'), 'unknown')
+                : null,
+            'importProgress' => session('attendance_import_id')
+                ? Cache::get('attendance-import:'.auth()->id().':'.session('attendance_import_id').':progress')
+                : null,
+            'reportUrl' => session('attendance_import_report_url'),
         ]);
     }
 
     public function storeMultipleStudentsAttendanceLog(CreateMultipleAttendanceLogRequest $request)
     {
-        Excel::import(new StudentAttendanceLogImport, $request->file);
+        $path = $request->file('file')->store('attendance-imports', 'local');
+        $importId = (string) Str::uuid();
+        $job = new ImportStudentAttendanceLogs($path, $request->safe()->except('file'), (int) $request->user()->id, $importId, 'attendance-import-'.$importId);
+        $job->status('queued');
+        try {
+            app(StartAttendanceImport::class)->start($job);
+        } catch (\Throwable $exception) {
+            Storage::disk('local')->delete($path);
+            $job->status('failed');
+            report($exception);
 
-        return redirect()
-            ->route('monthly-attendance-logs.create', [
-                'year' => $request->year,
-                'month_id' => $request->month_id,
-                'sub_grade_id' => $request->sub_grade_id,
-            ])
-            ->with('success', 'Attendance logs imported successfully. Review the results before generating the report.');
+            return back()->withErrors(['file' => 'The background worker could not start. Please ask your administrator to check the server worker log.']);
+        }
+        $request->session()->put('attendance_import_id', $importId);
+        $request->session()->put('attendance_import_report_url', route('monthly-attendance-logs.create', $request->only('year', 'month_id', 'sub_grade_id')));
+
+        return redirect('student-attendance-log/create/multiple')
+            ->with('success', 'Upload received. Attendance is being imported in the background.');
     }
 
     public function generalAttendanceScore(Request $request)

@@ -78,6 +78,7 @@ class DatabaseSeeder extends Seeder
         $this->call(MonthSeeder::class);
         $this->call(GradeSeeder::class);
         $this->call(SubGradeSeeder::class);
+        $this->call(SubGradeCountrySeeder::class);
         $this->call(SubjectSeeder::class);
         $this->call(ResultSeeder::class);
         $this->call(ResultTypeSeeder::class);
