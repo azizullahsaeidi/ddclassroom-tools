@@ -489,14 +489,13 @@
         router.post(route('sub-grades.store'), form, {
             forceFormData: true,
             onStart: () => (isEnabled.value = true),
+            onSuccess: () => {
+                const message = form.id ? 'Grade successfully updated.' : 'Grade successfully added.';
+                resetForm();
+                Swal.fire('Success', message, 'success');
+            },
             onFinish: () => {
                 isEnabled.value = false;
-                let error = props.errors;
-                if (!error.country_id && !error.grade_id && !error.year && !error.location) {
-                    resetForm();
-                    Swal.fire(`Wow`,
-                        `Grade successfully ${form.id ? 'updated.' : 'added.'}`)
-                }
             },
         });
     }
