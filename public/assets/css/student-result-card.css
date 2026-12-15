@@ -1,0 +1,71 @@
+body.result-card-body { padding: 20px; }
+.card-link { float: left; }
+.result-card { position: relative; }
+.card-border { padding: 25px; border: 1px solid black; border-radius: 12px; }
+.card-logo { width: 200px; }
+.card-heading, .main-bg { background: #ffa800 !important; }
+.card-summary, .result-bg { background-color: #ffa80054 !important; }
+.student-name-label { width: 150px; }
+.card-sidebar-spacing { padding-inline-start: 80px !important; }
+.attendance-label { width: 60%; }
+.teacher-signature { margin-top: 120px; }
+.principal-signature { margin-top: 80px; }
+.signature-box { height: 60px !important; }
+.signature-image { height: 70px; }
+.verification-row { margin-top: 120px; display: flex; }
+.verification-spacer { flex: 1; }
+.score-failed { color: red; }
+.result-card table, .result-card td { break-inside: avoid; }
+.result-card[dir="ltr"] .text-start { text-align: left !important; }
+.result-card[dir="rtl"] .text-start { text-align: right !important; }
+.result-card + .result-card { margin-top: 32px; }
+.card-watermark {
+    position: absolute;
+    inset: 20% 15%;
+    background: url('../../images/logo.png') center / contain no-repeat;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+@page { size: A4 portrait; margin: 10mm; }
+
+@media print {
+    html, body { margin: 0 !important; padding: 0 !important; }
+    body > .container { width: 100%; max-width: none; padding: 0; }
+    body > .container > button, body > .container > a { display: none !important; }
+    #container { width: 190mm; margin: 0 auto; }
+    .result-card {
+        width: 190mm;
+        font-size: 10pt;
+        line-height: 1.25;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+    .card-frame { padding: 5mm !important; }
+    .card-logo { width: 38mm; }
+    .card-frame > h3 { font-size: 16pt; margin: 2mm 0 3mm; }
+    .card-frame > br { display: none; }
+    .result-card .table { margin-bottom: 3mm; }
+    .result-card .table > :not(caption) > * > * { padding: 1.3mm 1mm; }
+    .result-card .row { margin: 0; }
+    .result-card .row > * { padding: 0; }
+    .result-card .card-sidebar {
+        padding-inline-start: 5mm !important;
+        display: flex;
+        flex-direction: column;
+    }
+    .card-signature { margin-top: 5mm; }
+    .signature-box { height: 16mm !important; }
+    .signature-image { height: 14mm; }
+    .card-verification {
+        margin-top: auto;
+        padding-top: 5mm;
+        margin-bottom: 3mm;
+    }
+    .card-qrcode, .card-qrcode img, .card-qrcode canvas { width: 28mm !important; height: 28mm !important; }
+    .result-card + .result-card {
+        margin-top: 0;
+        break-before: page;
+        page-break-before: always;
+    }
+}
