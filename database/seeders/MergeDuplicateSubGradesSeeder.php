@@ -55,7 +55,6 @@ class MergeDuplicateSubGradesSeeder extends Seeder
     private function findReferences(): array
     {
         $tables = array_column(Schema::getTables(), 'name');
-        dd($tables);
         $references = [];
         $foreignKeys = [];
         foreach ($tables as $table) {
