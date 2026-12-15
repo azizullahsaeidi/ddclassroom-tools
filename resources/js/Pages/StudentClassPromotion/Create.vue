@@ -1,152 +1,129 @@
 <template>
-
-    <Head title="Create Student" />
+    <Head title="Student Class Promotion" />
     <AuthenticatedLayout>
-        <div class="py-4 bg-sky-30 rounded-lg border">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                <div class=" overflow-hidden shadow-sm sm:rounded-lg">
+        <div class="rounded-lg border bg-white p-6">
+            <h2 class="text-base font-semibold text-gray-900">Student Class Promotion</h2>
+            <p class="mt-2 text-sm text-gray-600">
+                Select the previous class and enrollment year to view students enrolled in that class for that year.
+                Final exam results are checked for the same year. Only eligible students with passing results will be promoted.
+            </p>
 
-                    <h2 class="text-base font-semibold leading-7 text-gray-900">Promot Student Class
-
-                        <a href="/assets/samples/student-attendance-format.xlsx">
-                            <button
-                                class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 float-right focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 32 32"
-                                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5 inline-block">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                                </svg>
-                                Sample
-                            </button>
-                        </a>
-                    </h2>
-                    <!-- Create Student -->
-                    <form @submit.prevent="submit">
-                        <div class="space-y-12">
-
-                            <div class="border-b border-gray-900/10 pb-12">
-                                <p class="mt-1 text-sm leading-6 text-gray-600">You can create attendance via Excel
-                                    File.
-                                </p>
-
-                                <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
-
-                                    <!-- Grade -->
-                                    <div class="sm:col-span-1">
-                                        <label for="grade_id"
-                                            class="block text-sm font-medium leading-6 text-gray-900">Previous Class
-                                        </label>
-                                        <div class="mt-2">
-                                            <select v-model="form.from_sub_grade_id" name="grade" id="grade"
-                                                autocomplete="grade"
-                                                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                                <option value="">...</option>
-                                                <option v-for="grade in grades" :value="grade.id"
-                                                    :key="grade">{{ grade . full_name }}</option>
-                                            </select>
-                                            <p class="mt-2 text-sm text-red-500" v-if="errors.grade_id">
-                                                {{ errors . grade_id }}</p>
-                                        </div>
-                                    </div>
-
-                                    <div class="sm:col-span-1">
-                                        <label for="grade_id"
-                                            class="block text-sm font-medium leading-6 text-gray-900">New Class
-                                        </label>
-                                        <div class="mt-2">
-                                            <select v-model="form.to_sub_grade_id" name="grade" id="grade"
-                                                autocomplete="grade"
-                                                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                                <option value="">...</option>
-                                                <option v-for="grade in grades" :value="grade.id"
-                                                    :key="grade">{{ grade . full_name }}</option>
-                                            </select>
-                                            <p class="mt-2 text-sm text-red-500" v-if="errors.grade_id">
-                                                {{ errors . grade_id }}</p>
-                                        </div>
-                                    </div>
-
-                                    <!-- Year -->
-                                    <div class="sm:col-span-1">
-                                        <label for="year"
-                                            class="block text-sm font-medium leading-6 text-gray-900">Year
-                                        </label>
-                                        <div class="mt-2">
-                                            <select v-model="form.year" name="year" id="year"
-                                                autocomplete="year"
-                                                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                                <option value="">...</option>
-                                                <option v-for="year in years" :value="year.name"
-                                                    :key="year">{{ year . name }}</option>
-                                            </select>
-                                            <p class="mt-2 text-sm text-red-500" v-if="errors.year">
-                                                {{ errors . year }}</p>
-                                        </div>
-                                    </div>
-
-
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Submit button -->
-                        <div class="mt-6 flex items-center justify-end gap-x-6">
-                            <button type="button"
-                                class="text-sm font-semibold leading-6 text-gray-900">Cancel</button>
-                            <button type="submit"
-                                class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Save</button>
-                        </div>
-                    </form>
+            <form @submit.prevent="submit">
+                <div class="mt-6 grid gap-5 sm:grid-cols-4">
+                    <div>
+                        <label for="previous-class" class="block text-sm font-medium">Previous Class</label>
+                        <select id="previous-class" v-model="form.from_sub_grade_id" @change="loadStudents" :disabled="saving" class="mt-2 w-full rounded-md border-gray-300">
+                            <option value="">Select a class</option>
+                            <option v-for="grade in grades" :key="grade.id" :value="grade.id">{{ grade.full_name }}</option>
+                        </select>
+                        <p class="mt-2 text-sm text-red-600">{{ errors.from_sub_grade_id }}</p>
+                    </div>
+                    <div>
+                        <label for="exam-year" class="block text-sm font-medium">Previous Enrollment Year</label>
+                        <select id="exam-year" v-model="form.exam_year" @change="loadStudents" :disabled="saving" class="mt-2 w-full rounded-md border-gray-300">
+                            <option value="">Select enrollment year</option>
+                            <option v-for="year in years" :key="year.id" :value="year.name">{{ year.name }}</option>
+                        </select>
+                        <p class="mt-2 text-sm text-red-600">{{ errors.exam_year }}</p>
+                    </div>
+                    <div>
+                        <label for="new-year" class="block text-sm font-medium">New Enrollment Year</label>
+                        <select id="new-year" v-model="form.year" @change="loadStudents" :disabled="saving" class="mt-2 w-full rounded-md border-gray-300">
+                            <option value="">Select new year</option>
+                            <option v-for="year in years" :key="year.id" :value="year.name" :disabled="form.exam_year && Number(year.name) <= Number(form.exam_year)">{{ year.name }}</option>
+                        </select>
+                        <p class="mt-2 text-sm text-red-600">{{ errors.year }}</p>
+                    </div>
+                    <div>
+                        <label for="new-class" class="block text-sm font-medium">New Class</label>
+                        <select id="new-class" v-model="form.to_sub_grade_id" :disabled="loading || saving || !form.year || !form.from_sub_grade_id" class="mt-2 w-full rounded-md border-gray-300">
+                            <option value="">Select destination</option>
+                            <option v-for="grade in destinationClasses" :key="grade.id" :value="grade.id" :disabled="grade.occupied">
+                                {{ grade.full_name }}{{ grade.occupied ? ' — Enrolled in ' + form.year : '' }}
+                            </option>
+                        </select>
+                        <p class="mt-2 text-sm text-red-600">{{ errors.to_sub_grade_id }}</p>
+                    </div>
                 </div>
-            </div>
+                <p class="mt-4 text-sm text-gray-600">The new class must belong to the same country, have a higher grade, and have no students enrolled for the selected new enrollment year.</p>
+                <p v-if="loading" class="mt-4" role="status">Loading students…</p>
+                <div v-else-if="form.from_sub_grade_id && form.exam_year" class="mt-6">
+                    <p class="mb-3 font-medium">{{ students.length }} students · {{ eligibleCount }} eligible for promotion</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-gray-100"><tr><th class="p-3">No.</th><th class="p-3">ID</th><th class="p-3">Student</th><th class="p-3">Class Membership</th><th class="p-3">Exam Result</th><th class="p-3">Promotion Status</th></tr></thead>
+                            <tbody>
+                                <tr v-for="(student, index) in students" :key="student.id" class="border-b">
+                                    <td class="p-3">{{ index + 1 }}</td>
+                                    <td class="p-3">{{ student.id_number }}</td><td class="p-3">{{ student.name }}</td>
+                                    <td class="p-3">{{ student.membership }}</td><td class="p-3">{{ student.result }}</td>
+                                    <td class="p-3" :class="student.eligible ? 'text-green-700' : 'text-red-600'">{{ student.reason }}</td>
+                                </tr>
+                                <tr v-if="!students.length"><td colspan="6" class="p-4 text-center">No enrollments found for this class and year.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="mt-6 text-right">
+                    <button type="submit" :disabled="saving || loading || !eligibleCount || !form.to_sub_grade_id || !form.year || Number(form.year) <= Number(form.exam_year)" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                        {{ saving ? 'Promoting…' : 'Promote eligible students' }}
+                    </button>
+                </div>
+            </form>
         </div>
-        <!-- Pagination -->
     </AuthenticatedLayout>
 </template>
+
 <script setup>
     import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-    import Swal from 'sweetalert2'
-    import {
-        Inertia
-    } from '@inertiajs/inertia';
-    import {
-        Switch
-    } from '@headlessui/vue';
-    import {
-        computed,
-        defineComponent,
-        reactive,
-        ref
-    } from 'vue'
-    import {
-        Head,
-        Link
-    } from '@inertiajs/vue3';
-    import {
-        router
-    } from '@inertiajs/vue3';
+    import { Head, router } from '@inertiajs/vue3';
+    import { computed, reactive, ref } from 'vue';
+    import Swal from 'sweetalert2';
 
-    const props = defineProps(['grades', 'errors', 'years', 'teachers', 'subjects']);
-
+    const props = defineProps(['grades', 'years', 'students', 'filters', 'errors']);
+    const loading = ref(false);
+    const saving = ref(false);
     const form = reactive({
-        from_sub_grade_id: '',
+        from_sub_grade_id: props.filters.from_sub_grade_id || '',
+        exam_year: props.filters.exam_year || '',
+        year: props.filters.year || '',
         to_sub_grade_id: '',
-        year: '',
+    });
+    const eligibleCount = computed(() => props.students.filter(student => student.eligible).length);
+    const destinationClasses = computed(() => {
+        const source = props.grades.find(grade => grade.id == form.from_sub_grade_id);
+        if (!source || !source.country_id) return [];
+
+        return props.grades.filter(grade =>
+            grade.country_id == source.country_id && grade.grade?.number > source.grade?.number
+        );
     });
 
-    function selectFile($event) {
-        form.file = $event.target.files[0];
+    function loadStudents() {
+        form.to_sub_grade_id = '';
+        router.get(route('student-class-promotion'), {
+            from_sub_grade_id: form.from_sub_grade_id,
+            exam_year: form.exam_year,
+            year: form.year,
+        }, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            onStart: () => { loading.value = true; },
+            onFinish: () => { loading.value = false; },
+        });
     }
 
     function submit() {
-        router.post(route(`student-class-promotion`), form, {
-            forceFormData: true,
-            onFinish: (res) => {
-
-                Swal.fire(`Created`,
-                    `Students have been successfully created.`)
+        if (saving.value || loading.value) return;
+        router.post(route('student-class-promotion'), form, {
+            preserveScroll: true,
+            onStart: () => { saving.value = true; },
+            onSuccess: (page) => {
+                form.to_sub_grade_id = '';
+                Swal.fire('Success', page.props.flash?.success || 'Eligible students promoted successfully.', 'success');
             },
-        })
+            onFinish: () => { saving.value = false; },
+        });
     }
 </script>
