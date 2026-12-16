@@ -17,7 +17,7 @@ class StudentClassPromotionService
             ->where('year', $examYear)
             ->select('student_id');
 
-        $query = Student::whereIn('id', $enrolledStudents)->orderBy('id');
+        $query = Student::with('subGrade:id,full_name')->whereIn('id', $enrolledStudents)->orderBy('id');
 
         if ($lock) {
             $query->lockForUpdate();
@@ -33,7 +33,7 @@ class StudentClassPromotionService
             $result = $results->get($student->id);
             $reason = null;
             if ($student->sub_grade_id && $student->sub_grade_id != $classId) {
-                $reason = 'Already assigned to another class';
+                $reason = 'Already assigned to another class: '.($student->subGrade?->full_name ?: 'Class #'.$student->sub_grade_id);
             } elseif (! $student->is_active) {
                 $reason = 'Student is inactive';
             } elseif (! $result || ! $result->result_name) {
