@@ -18,6 +18,7 @@ use App\Http\Controllers\ScoreController;
 use App\Http\Controllers\ShoqaController;
 use App\Http\Controllers\SkippedGradeSubjectController;
 use App\Http\Controllers\StudentClassPromotionController;
+use App\Http\Controllers\StudentClassTransferController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentResultCardController;
 use App\Http\Controllers\StudentResultController;
@@ -169,6 +170,9 @@ Route::middleware(['auth', 'verified', '2fa'])->group(function () {
         Route::get('student-class-promotion', 'index')->middleware('permission:students.view');
         Route::post('student-class-promotion', 'store')->middleware('permission:students.edit')->name('student-class-promotion');
     });
+
+    Route::get('student-class-transfer', [StudentClassTransferController::class, 'index'])->middleware('permission:students.view')->name('student-class-transfer.index');
+    Route::post('student-class-transfer', [StudentClassTransferController::class, 'store'])->middleware('permission:students.edit')->name('student-class-transfer.store');
 
     $permissionResource('skipped-grade-subjects', SkippedGradeSubjectController::class, 'skipped-subjects');
 
