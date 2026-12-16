@@ -103,6 +103,11 @@ const navigation = computed(() => [
                 icon: AcademicCapIcon,
             },
             {
+                name: "Student Transfer",
+                href: "/student-class-transfer",
+                icon: AcademicCapIcon,
+            },
+            {
                 name: "Retake Opportunities",
                 href: "/students/retake-opportunities",
                 icon: DocumentDuplicateIcon,

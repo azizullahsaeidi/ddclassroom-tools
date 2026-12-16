@@ -8,6 +8,7 @@
                 Final exam results are checked for the same year. Only eligible students with passing results will be promoted.
             </p>
 
+            <a href="/student-class-transfer" class="mt-3 inline-block text-sm text-indigo-600">Transfer an individual student to another class</a>
             <form @submit.prevent="submit">
                 <div class="mt-6 grid gap-5 sm:grid-cols-4">
                     <div>
