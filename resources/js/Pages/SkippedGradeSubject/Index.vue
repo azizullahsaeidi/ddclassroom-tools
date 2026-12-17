@@ -80,6 +80,14 @@
                             Added By
                         </th>
 
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Created At
+                        </th>
+
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Updated At
+                        </th>
+
                         <th class="relative px-6 py-3">
                             <span class="sr-only">Actions</span>
                         </th>
@@ -115,6 +123,14 @@
                         <!-- User -->
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                             {{ item.user?.name }}
+                        </td>
+
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                            {{ formatDate(item.created_at) }}
+                        </td>
+
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                            {{ formatDate(item.updated_at) }}
                         </td>
 
                         <!-- Actions -->
@@ -160,6 +176,22 @@ const localFilters = reactive({
     subject_id: props.filters?.subject_id || '',
     year: props.filters?.year || '',
 });
+
+function formatDate(value) {
+    if (!value) {
+        return 'not-set';
+    }
+
+    return new Date(value).toLocaleString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: 'Asia/Kabul',
+    });
+}
 
 function getData() {
     router.get('/skipped-grade-subjects', localFilters, {
