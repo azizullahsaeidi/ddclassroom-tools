@@ -21,7 +21,7 @@ class StudentResultController extends Controller
 {
     public function index(Request $request)
     {
-        $query = StudentResult::query()->with(['student:id,name,father_name,country_id,fa_name,fa_father_name,uuid,id_number', 'middleResult:id,name', 'subGrade:id,full_name', 'teacher:id,name']);
+        $query = StudentResult::query()->with(['student:id,name,father_name,country_id,fa_name,fa_father_name,uuid,id_number,email', 'middleResult:id,name', 'subGrade:id,full_name', 'teacher:id,name']);
 
         // Filter by student_id (id_number)
         if ($request->student_id) {
@@ -67,13 +67,13 @@ class StudentResultController extends Controller
             }
         }
 
-        $scores = $query->paginate(350);
+        $scores = $query->paginate(350)->withQueryString();
 
         $grades = SubGrade::whereIsActive(true)->get();
         $years = Year::all(['id', 'name']);
         $countries = Country::all(['id', 'name']);
 
-        return inertia('ResultCard/Index', ['scores' => $scores, 'grades' => $grades, 'countries' => $countries, 'years' => $years]);
+        return inertia('ResultCard/Index', ['scores' => $scores, 'grades' => $grades, 'countries' => $countries, 'years' => $years, 'filters' => $request->only('student_id', 'search', 'country_id', 'year', 'grade_id', 'exam_type')]);
     }
 
     public function create()

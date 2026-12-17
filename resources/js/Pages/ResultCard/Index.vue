@@ -1,10 +1,10 @@
 <template>
 
-    <Head title="Student List" />
+    <Head title="Student Results" />
 
     <AuthenticatedLayout>
         <!-- Student List -->
-        <div class="mb-2">
+        <div class="mb-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
             <Menu as="div" class="relative inline-block text-left float-right">
                 <div>
                     <MenuButton
@@ -44,29 +44,40 @@
                 </transition>
             </Menu>
 
-            <div class="space-y-9 divide-y divide-gray-200">
+            <div class="mb-4 pr-28">
+                <h2 class="text-base font-semibold text-gray-900">Student Results</h2>
+                <p class="mt-1 text-sm text-gray-500">Filter by student, country, class, year, or exam type.</p>
+            </div>
+
+            <div class="clear-both">
+                <div class="mb-3 flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-gray-700">Filters</h3>
+                    <button type="button" @click="resetFilters" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
+                        Reset Filters
+                    </button>
+                </div>
                 <div
-                    class="mt-6  grid xs:grid-cols-2 gap-y-8 sm:grid-cols-6 md:grid-cols-6 sm:gap-x-6 lg:grid-cols-12 xl:gap-x-8 mr-2">
-                    <div class="sm:col-span-2">
-                        <label for="student_id" class="block text-sm font-medium text-gray-700 mb-1">Student ID</label>
+                    class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <div class="min-w-0">
+                        <label for="student_id" class="block text-sm font-medium text-gray-700 mb-1">Student ID Number</label>
                         <div class="mt-1 rounded-md shadow-sm flex">
                             <input name="student_id" v-model="form.student_id" id="student_id" autocomplete="student_id"
-                                placeholder="Enter Student ID"
+                                placeholder="Enter ID number"
                                 class="focus:ring-indigo-500 focus:border-indigo-500 flex-grow block w-full min-w-0 rounded-md sm:text-sm border-gray-300">
                         </div>
                     </div>
-                    <div class="sm:col-span-2">
+                    <div class="min-w-0">
                         <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
                         <div class="mt-1 rounded-md shadow-sm flex">
                             <input name="name" v-model="form.search" id="search" autocomplete="search"
-                                placeholder="Search"
+                                placeholder="Name, email, or result"
                                 class="focus:ring-indigo-500 focus:border-indigo-500 flex-grow block w-full min-w-0 rounded-md sm:text-sm border-gray-300">
                         </div>
                     </div>
-                    <div class="sm:col-span-2">
+                    <div class="min-w-0">
                         <label for="country_id" class="block text-sm font-medium text-gray-700 mb-1">Country</label>
                         <div class="mt-1 rounded-md shadow-sm flex">
-                            <select name="name" v-model="form.country_id"
+                            <select id="country_id" name="country_id" v-model="form.country_id"
                                 class="focus:ring-indigo-500 focus:border-indigo-500 flex-grow block w-full min-w-0 rounded-md sm:text-sm border-gray-300">
                                 <option value="">All Countries</option>
                                 <option v-for="country in countries" :value="country.id" :key="country">
@@ -74,10 +85,10 @@
                             </select>
                         </div>
                     </div>
-                    <div class="sm:col-span-2">
+                    <div class="min-w-0">
                         <label for="year" class="block text-sm font-medium text-gray-700 mb-1">Year</label>
                         <div class="mt-1 rounded-md shadow-sm flex">
-                            <select name="name" v-model="form.year"
+                            <select id="year" name="year" v-model="form.year"
                                 class="focus:ring-indigo-500 focus:border-indigo-500 flex-grow block w-full min-w-0 rounded-md sm:text-sm border-gray-300">
                                 <option value="">All Years</option>
                                 <option v-for="year in years" :value="year.name" :key="year">
@@ -85,10 +96,10 @@
                             </select>
                         </div>
                     </div>
-                    <div class="sm:col-span-2">
+                    <div class="min-w-0">
                         <label for="grade_id" class="block text-sm font-medium text-gray-700 mb-1">Grade</label>
                         <div class="mt-1 rounded-md shadow-sm flex">
-                            <select name="name" v-model="form.grade_id"
+                            <select id="grade_id" name="grade_id" v-model="form.grade_id"
                                 class="focus:ring-indigo-500 focus:border-indigo-500 flex-grow block w-full min-w-0 rounded-md sm:text-sm border-gray-300">
                                 <option value="">All Grades</option>
                                 <option v-for="grade in grades" :value="grade.id" :key="grade">
@@ -96,10 +107,10 @@
                             </select>
                         </div>
                     </div>
-                    <div class="sm:col-span-2">
+                    <div class="min-w-0">
                         <label for="exam_type" class="block text-sm font-medium text-gray-700 mb-1">Exam Type</label>
                         <div class="mt-1 rounded-md shadow-sm flex">
-                            <select name="exam_type" v-model="form.exam_type"
+                            <select id="exam_type" name="exam_type" v-model="form.exam_type"
                                 class="focus:ring-indigo-500 focus:border-indigo-500 flex-grow block w-full min-w-0 rounded-md sm:text-sm border-gray-300">
                                 <option value="">All Exams</option>
                                 <option value="midterm">Midterm</option>
@@ -119,6 +130,14 @@
                         <th scope="col"
                             class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             NO
+                        </th>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            ID Number
+                        </th>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Email Address
                         </th>
                         <th scope="col"
                             class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -151,10 +170,18 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                    <tr v-for="(score, index) in scores.data" :key="score.email">
+                    <tr v-for="(score, index) in scores.data" :key="score.id">
 
                         <td class="px-6 py-4 whitespace-nowrap">
                             {{ index + 1 }}
+                        </td>
+
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                            {{ score.student.id_number || 'not-set' }}
+                        </td>
+
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                            {{ score.student.email || 'not-set' }}
                         </td>
 
                         <td class="px-6 py-4 whitespace-nowrap">
@@ -212,7 +239,6 @@
 <script setup>
     import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
     import NoRecordFound from "./../Partials/NoRecordFound.vue";
-    import Pagination from "@/Components/Pagination.vue";
     import {
         Menu,
         MenuButton,
@@ -238,7 +264,7 @@
     } from 'vue';
     import axios from 'axios';
 
-    defineProps(['scores', 'errors', 'grades', 'years', 'countries']);
+    const props = defineProps(['scores', 'errors', 'grades', 'years', 'countries', 'filters']);
 
     function exportResultCard() {
         axios({
@@ -260,17 +286,27 @@
     }
 
     const form = reactive({
-        student_id: '',
-        search: null,
-        year: '',
-        grade_id: '',
-        country_id: '',
-        exam_type: ''
+        student_id: props.filters?.student_id || '',
+        search: props.filters?.search || '',
+        year: props.filters?.year || '',
+        grade_id: props.filters?.grade_id || '',
+        country_id: props.filters?.country_id || '',
+        exam_type: props.filters?.exam_type || ''
     });
+
+    function resetFilters() {
+        form.student_id = '';
+        form.search = '';
+        form.year = '';
+        form.grade_id = '';
+        form.country_id = '';
+        form.exam_type = '';
+    }
 
     watch(form, debounce(() => {
         router.get(route('student-result.index'), form, {
             preserveState: true,
+            preserveScroll: true,
         });
     }, 300));
 </script>
