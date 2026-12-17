@@ -45,8 +45,8 @@ use Rap2hpoutre\LaravelLogViewer\LogViewerController;
 
 Route::middleware(['auth', 'verified', '2fa'])->group(function () {
     $permissionResource = function (string $name, string $controller, string $section): void {
-        Route::resource($name, $controller)->only(['index', 'show'])->middleware("permission:$section.view");
         Route::resource($name, $controller)->only(['create', 'store'])->middleware("permission:$section.create");
+        Route::resource($name, $controller)->only(['index', 'show'])->middleware("permission:$section.view");
         Route::resource($name, $controller)->only(['edit', 'update'])->middleware("permission:$section.edit");
         Route::resource($name, $controller)->only('destroy')->middleware("permission:$section.delete");
     };
