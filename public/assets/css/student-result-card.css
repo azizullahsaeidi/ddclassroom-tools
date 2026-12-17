@@ -27,26 +27,29 @@ body.result-card-body { padding: 20px; }
     pointer-events: none;
 }
 
-@page { size: A4 portrait; margin: 10mm; }
+@page { size: auto; margin: 10mm; }
 
 @media print {
     html, body { margin: 0 !important; padding: 0 !important; }
     body > .container { width: 100%; max-width: none; padding: 0; }
     body > .container > button, body > .container > a { display: none !important; }
-    #container { width: 190mm; margin: 0 auto; }
+    #container { width: 100%; margin: 0 auto; }
     .result-card {
-        width: 190mm;
-        font-size: 10pt;
+        width: 100%;
+        font-size: 9pt;
         line-height: 1.25;
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
     }
-    .card-frame { padding: 5mm !important; }
-    .card-logo { width: 38mm; }
+    .card-frame {
+        box-sizing: border-box;
+        padding: 5mm !important;
+    }
+    .card-logo { width: 20%; }
     .card-frame > h3 { font-size: 16pt; margin: 2mm 0 3mm; }
     .card-frame > br { display: none; }
     .result-card .table { margin-bottom: 3mm; }
-    .result-card .table > :not(caption) > * > * { padding: 1.3mm 1mm; }
+    .result-card .table > :not(caption) > * > * { padding: 0.8mm 1mm; }
     .result-card .row { margin: 0; }
     .result-card .row > * { padding: 0; }
     .result-card .card-sidebar {
