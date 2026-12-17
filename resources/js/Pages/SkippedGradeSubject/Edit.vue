@@ -2,15 +2,9 @@
     <Head title="Edit Skipped Subjects" />
 
     <AuthenticatedLayout>
-        <div
-            class="align-middle min-w-full p-2 bg-gray-50 overflow-x-auto shadow overflow-hidden sm:rounded-lg"
-        >
-            <div
-                class="rounded-lg bg-white overflow-hidden shadow p-6"
-            >
-                <h3
-                    class="text-lg leading-6 font-medium text-gray-900 mb-2"
-                >
+        <div class="align-middle min-w-full p-2 bg-gray-50 overflow-x-auto shadow overflow-hidden sm:rounded-lg">
+            <div class="rounded-lg bg-white overflow-hidden shadow p-6">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-2">
                     Edit Skipped Subjects
                 </h3>
 
@@ -19,29 +13,17 @@
                     for this class during this academic year.
                 </p>
 
-                <form
-                    @submit.prevent="submit"
-                    class="space-y-6"
-                >
-
+                <form @submit.prevent="submit" class="space-y-6">
                     <!-- Sub Grade -->
                     <div>
-                        <label
-                            class="block text-sm font-medium text-gray-700"
-                        >
+                        <label class="block text-sm font-medium text-gray-700">
                             Sub Grade
                         </label>
 
-                        <input
-                            type="text"
-                            :value="selectedSubGradeName"
-                            disabled
-                            class="mt-1 block w-full rounded-md border-gray-300 bg-gray-100 text-gray-600 shadow-sm sm:text-sm"
-                        />
+                        <input type="text" :value="selectedSubGradeName" disabled
+                            class="mt-1 block w-full rounded-md border-gray-300 bg-gray-100 text-gray-600 shadow-sm sm:text-sm" />
 
-                        <p
-                            class="mt-1 text-xs text-gray-500"
-                        >
+                        <p class="mt-1 text-xs text-gray-500">
                             Sub Grade cannot be changed while
                             editing this configuration.
                         </p>
@@ -49,22 +31,14 @@
 
                     <!-- Year -->
                     <div>
-                        <label
-                            class="block text-sm font-medium text-gray-700"
-                        >
+                        <label class="block text-sm font-medium text-gray-700">
                             Year
                         </label>
 
-                        <input
-                            type="text"
-                            :value="skippedGradeSubject.year"
-                            disabled
-                            class="mt-1 block w-full rounded-md border-gray-300 bg-gray-100 text-gray-600 shadow-sm sm:text-sm"
-                        />
+                        <input type="text" :value="skippedGradeSubject.year" disabled
+                            class="mt-1 block w-full rounded-md border-gray-300 bg-gray-100 text-gray-600 shadow-sm sm:text-sm" />
 
-                        <p
-                            class="mt-1 text-xs text-gray-500"
-                        >
+                        <p class="mt-1 text-xs text-gray-500">
                             Year cannot be changed while editing
                             this configuration.
                         </p>
@@ -72,15 +46,11 @@
 
                     <!-- Subjects -->
                     <div>
-                        <label
-                            class="block text-sm font-medium text-gray-700 mb-2"
-                        >
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
                             Subjects to Skip
                         </label>
 
-                        <div
-                            class="rounded-md border border-yellow-300 bg-yellow-50 p-3 mb-4"
-                        >
+                        <div class="rounded-md border border-yellow-300 bg-yellow-50 p-3 mb-4">
                             <p class="text-sm text-yellow-800">
                                 Checked subjects will be excluded
                                 from this class's curriculum/exams.
@@ -88,110 +58,57 @@
                             </p>
                         </div>
 
-                        <div
-                            class="border border-gray-300 rounded-md p-4 max-h-96 overflow-y-auto"
-                        >
-                            <div
-                                v-for="subject in subjects"
-                                :key="subject.id"
-                                class="flex items-center mb-3"
-                            >
-                                <input
-                                    :id="`subject-${subject.id}`"
-                                    v-model="form.subject_ids"
-                                    type="checkbox"
-                                    :value="subject.id"
-                                    class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
-                                />
+                        <div class="border border-gray-300 rounded-md p-4 max-h-96 overflow-y-auto">
+                            <div v-for="subject in subjects" :key="subject.id" class="flex items-center mb-3">
+                                <input :id="`subject-${subject.id}`" v-model="form.subject_ids" type="checkbox" :value="subject.id"
+                                    class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded" />
 
-                                <label
-                                    :for="`subject-${subject.id}`"
-                                    class="ml-2 text-sm text-gray-700"
-                                >
+                                <label :for="`subject-${subject.id}`" class="ml-2 text-sm text-gray-700">
                                     {{ subject.name }}
 
-                                    <span
-                                        v-if="subject.en_name"
-                                        class="text-gray-500"
-                                    >
-                                        ({{ subject.en_name }})
-                                    </span>
+                                    <span v-if="subject.en_name" class="text-gray-500">({{ subject.en_name }})</span>
                                 </label>
                             </div>
                         </div>
 
-                        <p
-                            v-if="form.errors.subject_ids"
-                            class="mt-2 text-sm text-red-500"
-                        >
-                            {{ form.errors.subject_ids }}
+                        <p v-if="errors.subject_ids" class="mt-2 text-sm text-red-500">
+                            {{ errors.subject_ids }}
                         </p>
 
                         <p class="mt-2 text-sm text-gray-500">
                             Subjects skipped:
-                            <strong>
-                                {{ form.subject_ids.length }}
-                            </strong>
+                            <strong>{{ form.subject_ids.length }}</strong>
                         </p>
                     </div>
 
                     <!-- Note -->
                     <div>
-                        <label
-                            for="note"
-                            class="block text-sm font-medium text-gray-700"
-                        >
+                        <label for="note" class="block text-sm font-medium text-gray-700">
                             Note / Reason
                         </label>
 
-                        <textarea
-                            id="note"
-                            v-model="form.note"
-                            rows="3"
-                            maxlength="255"
-                            placeholder="Optional reason for skipping these subjects..."
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        />
+                        <textarea id="note" v-model="form.note" rows="3" maxlength="255" placeholder="Optional reason for skipping these subjects..."
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
 
-                        <p
-                            v-if="form.errors.note"
-                            class="mt-2 text-sm text-red-500"
-                        >
-                            {{ form.errors.note }}
+                        <p v-if="errors.note" class="mt-2 text-sm text-red-500">
+                            {{ errors.note }}
                         </p>
                     </div>
 
                     <!-- Buttons -->
-                    <div
-                        class="flex justify-end space-x-3"
-                    >
-                        <Link
-                            href="/skipped-grade-subjects"
-                            class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50"
-                        >
+                    <div class="flex justify-end space-x-3">
+                        <Link href="/skipped-grade-subjects"
+                            class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
                             Cancel
                         </Link>
 
-                        <button
-                            type="submit"
-                            :disabled="form.processing"
-                            class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white"
-                            :class="
-                                form.processing
-                                    ? 'bg-indigo-300'
-                                    : 'bg-indigo-600 hover:bg-indigo-700'
-                            "
-                        >
-                            <span v-if="form.processing">
-                                Updating...
-                            </span>
+                        <button type="submit" :disabled="isSubmitting"
+                            class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white" :class=" isSubmitting ? 'bg-indigo-300' : 'bg-indigo-600 hover:bg-indigo-700' ">
+                            <span v-if="isSubmitting">Updating...</span>
 
-                            <span v-else>
-                                Update Configuration
-                            </span>
+                            <span v-else>Update Configuration</span>
                         </button>
                     </div>
-
                 </form>
             </div>
         </div>
@@ -199,58 +116,35 @@
 </template>
 
 <script setup>
-import AuthenticatedLayout
-    from '@/Layouts/AuthenticatedLayout.vue';
-
-import {
-    Head,
-    Link,
-    useForm,
-} from '@inertiajs/vue3';
-
-import { computed } from 'vue';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { computed, reactive, ref } from 'vue';
 import Swal from 'sweetalert2';
 
-const props = defineProps({
-    skippedGradeSubject: Object,
-    subGrades: Array,
-    subjects: Array,
-    years: Array,
-});
+const props = defineProps(['skippedGradeSubject', 'subGrades', 'subjects', 'errors']);
+const isSubmitting = ref(false);
 
-const form = useForm({
-    subject_ids: [
-        ...(props.skippedGradeSubject.subject_ids || [])
-    ],
-
-    note:
-        props.skippedGradeSubject.note || '',
+const form = reactive({
+    subject_ids: [...(props.skippedGradeSubject.subject_ids || [])],
+    note: props.skippedGradeSubject.note || '',
 });
 
 const selectedSubGradeName = computed(() => {
-    const subGrade = props.subGrades.find(
-        item =>
-            Number(item.id) ===
-            Number(props.skippedGradeSubject.sub_grade_id)
-    );
+    const subGrade = props.subGrades.find(item => Number(item.id) === Number(props.skippedGradeSubject.sub_grade_id));
 
     return subGrade?.full_name || '';
 });
 
 function submit() {
-    form.put(
-        `/skipped-grade-subjects/${props.skippedGradeSubject.id}`,
-        {
-            preserveScroll: true,
-
-            onSuccess: () => {
-                Swal.fire(
-                    'Updated',
-                    'Skipped subjects updated successfully.',
-                    'success'
-                );
-            },
-        }
-    );
+    isSubmitting.value = true;
+    router.put(`/skipped-grade-subjects/${props.skippedGradeSubject.id}`, form, {
+        preserveScroll: true,
+        onSuccess: () => {
+            Swal.fire('Updated', 'Skipped subjects updated successfully.', 'success');
+        },
+        onFinish: () => {
+            isSubmitting.value = false;
+        },
+    });
 }
 </script>
