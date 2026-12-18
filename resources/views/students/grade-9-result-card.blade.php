@@ -9,7 +9,7 @@
     <?php $image = asset('images/logo.png'); ?>
     <!-- Bootstrap CSS -->
     <link href="{{ asset('assets/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-    <title>Certificate {{ $student->name }} {{ $student->father_name }} - {{ $student->subGrade->name }}</title>
+    <title>Certificate {{ $student->name }} {{ $student->father_name }} - {{ $studentResult->subGrade->name }}</title>
     <style>
         table {
             page-break-inside: avoid;
@@ -153,32 +153,32 @@
                                     $middle = 0;
                                     $final = 0;
                                     $total = 0;
-                                    $allowSubjects = [];
-                                    $totalSubjects = 1;
+                                    $subGrade = $studentResult->subGrade;
+                                    $resultYear = base64_decode($year);
                                     $oldClasses = [2, 10, 9, 5, 7, 8];
                                     $newClasses = [1, 3, 4, 6, 11];
-                                    $totalSubject = $semester == 1 ? $student->subGrade->getFirstSemesterSubjectCountForYear(base64_decode($year)) : $student->subGrade->getSecondSemesterSubjectCountForYear(base64_decode($year));
-                                    if ($totalSubject > 0) {
-                                        $allowSubjects = $semester == 1 ? $student->subGrade->firstSemesterSubjectsForYear(base64_decode($year))->pluck('subject_id')->toArray() : $student->subGrade->secondSemesterSubjectsForYear(base64_decode($year))->pluck('subject_id')->toArray();
-                                    } else {
-                                        if ($student->country_id == 1) {
-                                            if ($student->sub_grade_id == 13 || $student->sub_grade_id == 14) {
-                                                $totalSubjects = 5;
 
+                                    if ($semester == 1) {
+                                        $allowSubjects = $subGrade->firstSemesterSubjectsForYear($resultYear)->pluck('subject_id')->toArray();
+                                    } else {
+                                        $allowSubjects = $subGrade->secondSemesterSubjectsForYear($resultYear)->pluck('subject_id')->toArray();
+                                    }
+
+                                    if (empty($allowSubjects)) {
+                                        if ($subGrade->country_id == 1) {
+                                            if ($subGrade->id == 13 || $subGrade->id == 14) {
                                                 $allowSubjects = $newClasses;
-                                            } elseif ($student->sub_grade_id == 11 || $student->sub_grade_id == 12) {
-                                                $totalSubjects = 6;
+                                            } elseif ($subGrade->id == 11 || $subGrade->id == 12) {
                                                 $allowSubjects = $oldClasses;
                                             }
-                                        } elseif ($student->country_id == 2) {
-                                            $totalSubjects = 5;
+                                        } elseif ($subGrade->country_id == 2) {
                                             $allowSubjects = $newClasses;
-                                        } elseif ($student->country_id == 3) {
+                                        } elseif ($subGrade->country_id == 3) {
                                             $allowSubjects = $oldClasses;
-                                            $totalSubjects = 6;
                                         }
                                     }
 
+                                    $totalSubjects = $subjects->whereIn('subject_id', $allowSubjects)->count();
                                     $state = 'Passed';
                                     ?>
                                     @foreach ($subjects->whereIn('subject_id', $allowSubjects) as $subject)
@@ -207,7 +207,7 @@
 
                                         <th style="background-color: #ffa80054 !important;"
                                             class="result-bg text-danger text-center">
-                                            {{ floatval(round($total / $totalSubjects, 2)) }}
+                                            {{ floatval(round(($totalSubjects > 0 ? $total / $totalSubjects : 0), 2)) }}
                                         </th>
                                     </tr>
                                     <tr>
@@ -228,7 +228,7 @@
                                         <th style="background-color: #ffa80054 !important;"
                                             class="result-bg text-danger text-center">
                                             @if ($state == 'Passed')
-                                                {{ $total >= ($totalSubjects * 100) / 2 ? 'Passed' : 'Failed' }}
+                                                {{ $totalSubjects > 0 && $total >= ($totalSubjects * 100) / 2 ? 'Passed' : 'Failed' }}
                                             @else
                                                 {{ $state }}
                                             @endif

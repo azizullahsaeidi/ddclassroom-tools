@@ -71,7 +71,7 @@
                                             >
                                                 <option value="">...</option>
                                                 <option
-                                                    v-for="subject in subjects"
+                                                    v-for="subject in availableSubjects"
                                                     :value="subject.id"
                                                     :key="subject"
                                                 >
@@ -198,9 +198,10 @@
                                                     <div v-if="studentScores.length > 0" class="flex justify-end mb-4 mt-4 md:mt-6">
                                                         <button
                                                             type="submit"
+                                :disabled="saving"
                                                             class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                                                         >
-                                                            Save
+                                                            {{ saving ? 'Saving...' : 'Save' }}
                                                         </button>
                                                     </div>
                                                     <table class="min-w-full table-fixed divide-y divide-gray-200">
@@ -484,9 +485,10 @@
                             </button>
                             <button
                                 type="submit"
+                                :disabled="saving"
                                 class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                             >
-                                Save
+                                {{ saving ? 'Saving...' : 'Save' }}
                             </button>
                         </div>
                     </form>
@@ -499,7 +501,7 @@
 <script setup>
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import Swal from "sweetalert2";
-import { reactive, ref } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { Head, Link } from "@inertiajs/vue3";
 import { router } from "@inertiajs/vue3";
 
@@ -510,6 +512,7 @@ const props = defineProps([
     "years",
     "teachers",
     "subjects",
+    "skippedSubjects",
     "midtermScores",
     "finalScores",
 ]);
@@ -523,18 +526,39 @@ const form = reactive({
 });
 
 const scoreLimits = ref([]);
+const saving = ref(false);
+const availableSubjects = computed(() => {
+    return props.subjects.filter(subject => !props.skippedSubjects.some(skipped =>
+        skipped.sub_grade_id == form.sub_grade_id && skipped.year == form.year && skipped.subject_id == subject.id
+    ));
+});
+
+watch([() => form.sub_grade_id, () => form.year], () => {
+    if (form.subject_id && !availableSubjects.value.some(subject => subject.id == form.subject_id)) {
+        form.subject_id = '';
+        studentScores.value = [];
+    }
+});
 
 
 
 function submit() {
-    router.post(route(`student-score.store`), {
-                    studentScores: JSON.stringify(studentScores.value),
-                    ...form,
-                }, {
+    if (saving.value) {
+        return;
+    }
+
+    saving.value = true;
+    router.post(route('student-score.store'), {
+        studentScores: JSON.stringify(studentScores.value),
+        ...form,
+    }, {
         forceFormData: true,
-        onFinish: (res) => {
+        onSuccess: () => {
             studentScores.value = [];
-            Swal.fire(`Created`, `Students have been successfully created.`);
+            Swal.fire('Created', 'Student scores have been saved successfully.', 'success');
+        },
+        onFinish: () => {
+            saving.value = false;
         },
     });
 }
@@ -554,12 +578,12 @@ function validateInput(event, index) {
     const inputValue = event.target.value.trim();
     const inputName = event.target.name.trim();
 
-    const scores = form.type_id === 1 ? props.midtermScores : props.finalScores;
+    const scores = form.type_id == 1 ? props.midtermScores : props.finalScores;
     const max = scores[inputName];
 
-    if (inputValue !== "" && (isNaN(inputValue) || inputValue > max)) {
+    if (inputValue !== "" && (isNaN(inputValue) || inputValue < 0 || inputValue > max)) {
         alert(`Please enter a number between ${0} and ${max}.`);
-        form[inputName][index] = "";
+        studentScores.value[index][inputName] = "";
 
         return false;
     }
@@ -569,7 +593,10 @@ function validateInput(event, index) {
 function updateStudentScores(event, index) {
     if (!validateInput(event, index)) return;
 
-    form.total[index] = Number(form.written[index] || 0) + Number(form.oral[index] || 0) + Number(form.attendance[index] || 0) + Number(form.evaluation[index] || 0) + Number(form.homework[index] || 0) + Number(form.activity[index] || 0);
+    const score = studentScores.value[index];
+    score.total = Number(score.written || 0) + Number(score.oral || 0) + Number(score.attendance || 0)
+        + Number(score.evaluation || 0) + Number(score.homework || 0) + Number(score.activity || 0);
+    score.totalAmount = score.total;
 }
 
 
