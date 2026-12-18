@@ -99,6 +99,7 @@ class ScoreController extends Controller
 
         return inertia('Score/CreateScores', [
             'subjects' => $subjects,
+            'skippedSubjects' => SkippedGradeSubject::get(['sub_grade_id', 'year', 'subject_id']),
             'types' => $types,
             'teachers' => $teachers,
             'grades' => $grades,
@@ -217,8 +218,6 @@ class ScoreController extends Controller
                 'student_id' => $score->student_id,
             ];
 
-            $skippedSubjectsCount = SkippedGradeSubject::where(['sub_grade_id' => $score->sub_grade_id, 'year' => $score->year])->count();
-
             $studentResultWhere = [
                 'year' => $score->year,
                 'sub_grade_id' => $score->sub_grade_id,
@@ -259,8 +258,7 @@ class ScoreController extends Controller
                     'is_passed' => (float) $secondScore->total + $score->total >= SubjectMinScoreEnum::Success->value ? true : false,
                 ]);
 
-
-            $this->updateStudentResult($grade, $studentResultWhere, $type, $skippedSubjectsCount);
+            $this->updateStudentResult($grade, $studentResultWhere);
 
             if($grade->id == 9 || $grade->id !=9 && $type == 2){
                 if ($requestedChance === 'second') {
@@ -290,7 +288,6 @@ class ScoreController extends Controller
                     ]);
                 }
             }
-
 
             DB::commit();
         } catch (Exception $exception) {
@@ -380,10 +377,8 @@ class ScoreController extends Controller
             'sub_grade_id' => $request->sub_grade_id,
             'student_id' => $score->student_id,
         ];
-       $skippedSubjectsCount = SkippedGradeSubject::where(['sub_grade_id' => $request->sub_grade_id, 'year' => $request->year])->count();
 
-        $this->updateStudentResult($score->subGrade->grade, $studentResultWhere, 1, $skippedSubjectsCount);
-        $this->updateStudentResult($score->subGrade->grade, $studentResultWhere, 2, $skippedSubjectsCount);
+        $this->updateStudentResult($score->subGrade->grade, $studentResultWhere);
     }
 
     public function createMidtermScoreBasedOnFinal()
@@ -459,9 +454,8 @@ class ScoreController extends Controller
                     'sub_grade_id' => $request->sub_grade_id,
                 ];
                 $grade = SubGrade::find($request->sub_grade_id)->grade;
-                $skippedSubjectsCount = SkippedGradeSubject::where(['sub_grade_id' => $request->sub_grade_id, 'year' => $request->year])->count();
-                $this->updateStudentResult($grade, $studentResultWhere, 1, $skippedSubjectsCount);
-                $this->updateStudentResult($grade, $studentResultWhere, 2, $skippedSubjectsCount);
+
+                $this->updateStudentResult($grade, $studentResultWhere);
                 DB::commit();
             } else {
                 DB::rollBack();

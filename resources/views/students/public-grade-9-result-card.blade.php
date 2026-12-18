@@ -186,17 +186,14 @@
                                 $total2 = 0;
                                 $totalSubjectPassed = 0;
                                 $state = 'Passed';
-                                $allowSubjectsSem1 = [];
-                                $allowSubjectsSem2 = [];
-                                $totalSubjectsSem1 = $student->subGrade->getFirstSemesterSubjectCountForYear(base64_decode($year));
-                                if ($totalSubjectsSem1 > 0) {
-                                    $allowSubjectsSem1 = $student->subGrade->firstSemesterSubjectsForYear(base64_decode($year))->pluck('subject_id')->toArray();
-                                }
-
-                                $totalSubjectsSem2 = $student->subGrade->getSecondSemesterSubjectCountForYear(base64_decode($year));
-                                if ($totalSubjectsSem2 > 0) {
-                                    $allowSubjectsSem2 = $student->subGrade->secondSemesterSubjectsForYear(base64_decode($year))->pluck('subject_id')->toArray();
-                                }
+                                $subGrade = $studentResult->subGrade;
+                                $resultYear = base64_decode($year);
+                                $firstSemesterIds = $subGrade->firstSemesterSubjectsForYear($resultYear)->pluck('subject_id');
+                                $secondSemesterIds = $subGrade->secondSemesterSubjectsForYear($resultYear)->pluck('subject_id');
+                                $totalSubjectsSem1 = $subjects->whereIn('subject_id', $firstSemesterIds)->count();
+                                $totalSubjectsSem2 = $subjects->whereIn('subject_id', $secondSemesterIds)->count();
+                                $allowSubjectsSem1 = $totalSubjectsSem1 > 0 ? $firstSemesterIds->toArray() : [];
+                                $allowSubjectsSem2 = $totalSubjectsSem2 > 0 ? $secondSemesterIds->toArray() : [];
                                 ?>
 
 
@@ -352,7 +349,7 @@
                                     <th class="text-start">Overall Result (Pass/Fail)</th>
                                     <th class="text-center">
                                         @if ($total2 > 0)
-                                            @if($totalSubjectPassed < 11)
+                                            @if($totalSubjectPassed < ($totalSubjectsSem1 + $totalSubjectsSem2))
                                                 Failed
                                             @else
                                                 @if ($state == 'Passed')

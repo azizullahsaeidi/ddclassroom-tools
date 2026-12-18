@@ -9,10 +9,13 @@ use App\Models\SkippedGradeSubject;
 use App\Models\Student;
 use App\Models\StudentResult;
 use App\Models\SubGradeSubjectSemester;
+use App\Traits\CalculateStudentResultTrait;
 use Illuminate\Http\Request;
 
 class StudentResultCardController extends Controller
 {
+    use CalculateStudentResultTrait;
+
     public function studentHandBook($uuid)
     {
         $student = Student::where('uuid', $uuid)->firstOrFail();
@@ -23,7 +26,9 @@ class StudentResultCardController extends Controller
     public function studentResultCard(Request $request, $uuid, $year, $studentResultId)
     {
 
-        $studentResult = StudentResult::find($studentResultId);
+        $studentResult = StudentResult::findOrFail($studentResultId);
+        $year = $studentResult->year;
+        $this->calculateStudentResult($studentResult->subGrade->grade, $studentResult);
         $subGradeId = $studentResult->sub_grade_id;
         $student = Student::where('uuid', $uuid)
             ->with('middleAttendance', function ($query) use ($year, $subGradeId) {
@@ -43,7 +48,7 @@ class StudentResultCardController extends Controller
         $responsible = ClassResponsible::with('teacher:id,name,signature,en_name')
             ->where([
                 'year' => $year,
-                'sub_grade_id' => $student->sub_grade_id,
+                'sub_grade_id' => $subGradeId,
             ])
             ->first();
 
@@ -66,12 +71,8 @@ class StudentResultCardController extends Controller
             ->with('subject.finalResult', function ($query) use ($where) {
                 $query->where($where);
             })
-            ->where('grade_id', $student->subGrade->grade_id)
-            ->where(function($query) use ($skippedSubjects) {
-                if($skippedSubjects){
-                    $query->whereNotIn('subject_id', $skippedSubjects);
-                }
-            })
+            ->where('grade_id', $studentResult->subGrade->grade_id)
+            ->whereNotIn('subject_id', $skippedSubjects)
             ->get();
 
         $results = Result::all();
@@ -108,6 +109,8 @@ class StudentResultCardController extends Controller
         $studentResultId = base64_decode($studentResultId);
         $studentResult = StudentResult::findOrFail($studentResultId);
 
+        $year = $studentResult->year;
+        $this->calculateStudentResult($studentResult->subGrade->grade, $studentResult);
         $subGradeId = $studentResult->sub_grade_id;
         $student = Student::where('uuid', $uuid)
             ->with('middleAttendance', function ($query) use ($year, $subGradeId) {
@@ -127,7 +130,7 @@ class StudentResultCardController extends Controller
         $responsible = ClassResponsible::with('teacher:id,name,signature,en_name')
             ->where([
                 'year' => $year,
-                'sub_grade_id' => $student->sub_grade_id,
+                'sub_grade_id' => $subGradeId,
             ])
             ->first();
 
@@ -150,12 +153,8 @@ class StudentResultCardController extends Controller
             ->with('subject.finalResult', function ($query) use ($where) {
                 $query->where($where);
             })
-            ->where('grade_id', $student->subGrade->grade_id)
-            ->where(function($query) use ($skippedSubjects) {
-                if($skippedSubjects){
-                    $query->whereNotIn('subject_id', $skippedSubjects);
-                }
-            })
+            ->where('grade_id', $studentResult->subGrade->grade_id)
+            ->whereNotIn('subject_id', $skippedSubjects)
             ->get();
         $results = Result::all();
 
@@ -174,6 +173,8 @@ class StudentResultCardController extends Controller
         $studentResultId = base64_decode($studentResultId);
         $studentResult = StudentResult::findOrFail($studentResultId);
 
+        $year = $studentResult->year;
+        $this->calculateStudentResult($studentResult->subGrade->grade, $studentResult);
         $subGradeId = $studentResult->sub_grade_id;
         $student = Student::where('uuid', $uuid)
             ->with('middleAttendance', function ($query) use ($year, $subGradeId) {
@@ -193,7 +194,7 @@ class StudentResultCardController extends Controller
         $responsible = ClassResponsible::with('teacher:id,name,signature,en_name')
             ->where([
                 'year' => $year,
-                'sub_grade_id' => $student->sub_grade_id,
+                'sub_grade_id' => $subGradeId,
             ])
             ->first();
 
@@ -203,6 +204,9 @@ class StudentResultCardController extends Controller
             'student_id' => $studentId,
             'sub_grade_id' => $subGradeId,
         ];
+
+        $skippedSubjects = SkippedGradeSubject::where('sub_grade_id', $subGradeId)
+            ->where('year', $year)->pluck('subject_id');
 
         // Get semester from request, default to 1 (first semester)
         $semester = base64_decode($semester);
@@ -235,7 +239,8 @@ class StudentResultCardController extends Controller
             ->with('subject.finalResult', function ($query) use ($where) {
                $query->where($where);
             })
-            ->where('grade_id', $student->subGrade->grade_id)
+            ->where('grade_id', $studentResult->subGrade->grade_id)
+            ->whereNotIn('subject_id', $skippedSubjects)
             ->get();
 
 

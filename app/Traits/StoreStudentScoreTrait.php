@@ -2,15 +2,15 @@
 
 namespace App\Traits;
 
-use App\Enums\ResultCardEnum;
 use App\Enums\SubjectMinScoreEnum;
 use App\Models\Score;
-use App\Models\SkippedGradeSubject;
 use App\Models\Student;
 use App\Models\StudentResult;
 
 trait StoreStudentScoreTrait
 {
+    use CalculateStudentResultTrait;
+
     private function storeScore($request, $score, $grade)
     {
         $student = Student::whereIdNumber($score->moodle_id)
@@ -87,8 +87,7 @@ trait StoreStudentScoreTrait
                     'is_passed' => (float) $secondScore->total + $score->total >= SubjectMinScoreEnum::Success->value ? true : false,
                 ]);
 
-            $skippedSubjectsCount = SkippedGradeSubject::where(['sub_grade_id' => $request->sub_grade_id, 'year' => $request->year])->count();
-            $this->updateStudentResult($grade, $studentResultWhere, $type, $skippedSubjectsCount);
+            $this->updateStudentResult($grade, $studentResultWhere);
         }
     }
 
@@ -110,100 +109,10 @@ trait StoreStudentScoreTrait
         }
     }
 
-    private function updateStudentResult($grade, $studentResultWhere, $type, $skippedSubjectsCount)
+    private function updateStudentResult($grade, $studentResultWhere)
     {
-        $studentResult = StudentResult::where($studentResultWhere)->first();
-
-        $firstTerm = Score::where($studentResultWhere)->where('type', 1)->sum('total');
-        $secondTerm = Score::where($studentResultWhere)->where('type', 2)->sum('total');
-        $final = $firstTerm + $secondTerm;
-
-        $firstTermSubjectPassedCount = Score::where($studentResultWhere)
-            ->where(['type' => 1, 'is_passed' => true])
-            ->count();
-        $secondTermSubjectPassedCount = Score::where($studentResultWhere)
-            ->where(['type' => 2, 'is_passed' => true])
-            ->count();
-        $finalSubjectPassedCount = Score::where($studentResultWhere)
-            ->where(['type' => 3, 'is_passed' => true])
-            ->count();
-
-        $middleMaxScore = $grade->middle_max_number - ($skippedSubjectsCount * 40);
-        $finalMaxScore = $grade->final_max_number - ($skippedSubjectsCount * 60);
-        $totalScores = $middleMaxScore + $finalMaxScore;
-
-        $studentResult->update([
-            'middle' => $firstTerm,
-            'final' => $secondTerm,
-            'total' => $final,
-
-            'middle_percentage' => ($firstTerm * 100) / $middleMaxScore,
-            'final_percentage' => ($secondTerm * 100) / $finalMaxScore,
-            'percentage' => ($final * 100) / $totalScores,
-
-            'middle_result_id' => $this->result(($firstTerm * 100) / $middleMaxScore),
-            'final_result_id' => $this->result(($secondTerm * 100) / $finalMaxScore),
-            'result_id' => $this->result(($final * 100) / $totalScores),
-
-            'middle_subject_passed' => $firstTermSubjectPassedCount,
-            'final_subject_passed' => $secondTermSubjectPassedCount,
-            'subject_passed' => $finalSubjectPassedCount,
-        ]);
-
-
-
-        if ($type == 1) {
-            $studentResult->update([
-                'middle_result_name' => $this->resultStatus($grade, $studentResult, $type, $skippedSubjectsCount),
-            ]);
-        } else {
-            $studentResult->update([
-                'final_result_name' => $this->resultStatus($grade, $studentResult, $type, $skippedSubjectsCount),
-                'result_name' => $this->finalResult($grade, $studentResult, $skippedSubjectsCount),
-            ]);
-        }
-    }
-
-    private function result($percentage)
-    {
-        if ($percentage >= 90) {
-            return 1;
-        } elseif ($percentage >= 75) {
-            return 2;
-        } elseif ($percentage >= 60) {
-            return 3;
-        } elseif ($percentage >= 50) {
-            return 4;
-        }
-
-        return 5;
-    }
-
-    private function resultStatus($grade, $studentResult, $type, $skippedSubjectsCount)
-    {
-        if ($type == 2) {
-            if (($grade->total_subjects - $skippedSubjectsCount) > $studentResult->final_subject_passed + 3 || $studentResult->final_result_id == 5) {
-                return ResultCardEnum::Repeat->value;
-            } elseif (($grade->total_subjects - $skippedSubjectsCount) > $studentResult->final_subject_passed && $studentResult->final_result_id != 5) {
-                return ResultCardEnum::TrayAgain->value;
-            }
-        } else {
-            if (($grade->total_subjects - $skippedSubjectsCount) > $studentResult->middle_subject_passed || $studentResult->middle_result_id == 5) {
-                return 'ناکام';
-            }
-        }
-
-        return 'کامیاب';
-    }
-
-    private function finalResult($grade, $studentResult, $skippedSubjectsCount)
-    {
-        if (($grade->total_subjects - $skippedSubjectsCount) > $studentResult->subject_passed + 3 || $studentResult->result_id == 5) {
-            return ResultCardEnum::Repeat->value;
-        } elseif (($grade->total_subjects - $skippedSubjectsCount) > $studentResult->subject_passed && $studentResult->result_id != 5) {
-            return ResultCardEnum::TrayAgain->value;
-        }
-
-        return 'کامیاب';
+        $studentResult = StudentResult::where($studentResultWhere)->firstOrFail();
+        $this->calculateStudentResult($grade, $studentResult);
+        $studentResult->save();
     }
 }
